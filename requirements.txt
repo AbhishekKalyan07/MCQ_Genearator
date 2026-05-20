@@ -1,0 +1,28 @@
+# ============================================================
+# Intelligent MCQ Generation System — Python Dependencies
+# ============================================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+
+# ─── Web Framework ─────────────────────────────────────────
+flask>=3.0.0
+flask-cors>=4.0.0
+waitress>=3.0.0       # Production WSGI server
+
+# ─── Gemini Integration ────────────────────────────────────
+google-genai>=0.1.0
+
+# ─── PDF Processing ────────────────────────────────────────
+PyMuPDF>=1.24.0       # Primary PDF extractor (fitz)
+pdfplumber>=0.11.0    # Fallback PDF extractor
+pypdf>=4.2.0          # Secondary fallback
+
+# ─── Export: PDF ───────────────────────────────────────────
+reportlab>=4.1.0
+
+# ─── Export: Word ──────────────────────────────────────────
+python-docx>=1.1.0
+
+# ─── Utilities ─────────────────────────────────────────────
+Werkzeug>=3.0.0       # Secure filename handling (bundled with Flask)
+python-dotenv>=1.0.0  # Optional: load .env for API keys

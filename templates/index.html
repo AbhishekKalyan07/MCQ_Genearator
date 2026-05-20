@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent MCQ Generator — AI-Powered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ─── Animated Background ─────────────────────────────────────────────── -->
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ─── Header ──────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">MCQ<em>forge</em></span>
+    </div>
+    <nav class="header-nav">
+      <span class="badge-pill">AI-Powered</span>
+      <span class="badge-pill badge-blue">Higher Education</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ─── Hero ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <h1 class="hero-title">
+    Intelligent MCQ<br />
+    <span class="gradient-text">Generation System</span>
+  </h1>
+  <p class="hero-sub">
+    Transform any text or academic PDF into structured multiple-choice questions
+    powered by Generative AI. Built for higher education.
+  </p>
+</section>
+
+<!-- ─── Main App ─────────────────────────────────────────────────────────── -->
+<main class="app-container">
+
+  <!-- INPUT PANEL -->
+  <section class="panel panel-input">
+    <div class="panel-header">
+      <div class="panel-icon">01</div>
+      <div>
+        <h2>Input Content</h2>
+        <p>Paste text or upload an academic PDF</p>
+      </div>
+    </div>
+
+    <form id="mcqForm" enctype="multipart/form-data">
+
+      <!-- Input Tabs -->
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" onclick="switchTab('text', this)">
+          ✏️ Paste Text
+        </button>
+        <button type="button" class="tab-btn" onclick="switchTab('pdf', this)">
+          📄 Upload PDF
+        </button>
+      </div>
+
+      <!-- Text Tab -->
+      <div id="tab-text" class="tab-content active">
+        <div class="form-group">
+          <label for="textInput">Academic Text</label>
+          <textarea id="textInput" name="text" rows="8"
+                    placeholder="Paste your lecture notes, textbook excerpt, or any academic content here (minimum 50 words)..."></textarea>
+          <div class="char-counter">
+            <span id="wordCount">0</span> words
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Tab -->
+      <div id="tab-pdf" class="tab-content">
+        <div class="form-group">
+          <label>PDF Document</label>
+          <div class="drop-zone" id="dropZone"
+               onclick="document.getElementById('fileInput').click()"
+               ondrop="handleDrop(event)"
+               ondragover="event.preventDefault()"
+               ondragenter="this.classList.add('drag-active')"
+               ondragleave="this.classList.remove('drag-active')">
+            <div class="drop-icon">📁</div>
+            <p>Drop PDF here or <span class="link-text">click to browse</span></p>
+            <small>Max 16 MB</small>
+          </div>
+          <input type="file" id="fileInput" name="file" accept=".pdf"
+                 style="display:none" onchange="handleFileSelect(this)" />
+          <div id="fileInfo" class="file-info" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Settings Row -->
+      <div class="settings-row">
+
+        <div class="form-group">
+          <label for="difficulty">Difficulty Level</label>
+          <div class="difficulty-group">
+            <label class="diff-btn">
+              <input type="radio" name="difficulty" value="easy" />
+              <span>Easy</span>
+            </label>
+            <label class="diff-btn active">
+              <input type="radio" name="difficulty" value="medium" checked />
+              <span>Medium</span>
+            </label>
+            <label class="diff-btn">
+              <input type="radio" name="difficulty" value="hard" />
+              <span>Hard</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="numQuestions">Number of Questions</label>
+          <div class="number-input-row">
+            <button type="button" onclick="adjustCount(-1)">−</button>
+            <input type="number" id="numQuestions" name="num_questions"
+                   value="5" min="1" max="20" />
+            <button type="button" onclick="adjustCount(1)">+</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-generate" id="generateBtn">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-label">Generate MCQs</span>
+        <span class="btn-spinner" style="display:none">●●●</span>
+      </button>
+
+    </form>
+  </section>
+
+  <!-- OUTPUT PANEL -->
+  <section class="panel panel-output" id="outputPanel" style="display:none">
+    <div class="panel-header">
+      <div class="panel-icon">02</div>
+      <div>
+        <h2>Generated MCQs</h2>
+        <p id="outputMeta">—</p>
+      </div>
+      <div class="export-group">
+        <button class="btn-export" onclick="exportAs('pdf')">↓ PDF</button>
+        <button class="btn-export" onclick="exportAs('word')">↓ Word</button>
+        <button class="btn-export" onclick="exportJSON()">↓ JSON</button>
+      </div>
+    </div>
+
+    <!-- Answer Key Toggle -->
+    <div class="toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="showAnswers" checked onchange="toggleAnswers()" />
+        <span class="toggle-track"></span>
+        <span>Show answers & explanations</span>
+      </label>
+    </div>
+
+    <!-- MCQ List -->
+    <div id="mcqList" class="mcq-list"></div>
+
+  </section>
+
+  <!-- ERROR PANEL -->
+  <div id="errorPanel" class="error-panel" style="display:none">
+    <span class="error-icon">⚠</span>
+    <span id="errorMsg"></span>
+  </div>
+
+</main>
+
+<!-- ─── Footer ───────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <p>Intelligent MCQ Generation System · MCA Final Year Project · Powered by Google Gemini</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
