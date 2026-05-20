@@ -22,7 +22,7 @@ from modules.mcq_generator import generate_mcqs
 from modules.validator import validate_mcqs
 from modules.exporter import export_to_pdf, export_to_word
 
-# ─── App Configuration ────────────────────────────────────────────────────────
+# ─── App Configuration ───────────────────────────────────────────────────────
 app = Flask(__name__)
 CORS(app)  # Allow cross-origin requests
 
@@ -31,7 +31,7 @@ app.config['UPLOAD_FOLDER'] = tempfile.gettempdir()
 app.config['ALLOWED_EXTENSIONS'] = {'pdf'}
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'mcq-system-secret-key')
 
-# ─── Helper Functions ─────────────────────────────────────────────────────────
+# ─── Helper Functions ───────────────────────────────────────────────────────
 
 def allowed_file(filename):
     """Check if uploaded file has an allowed extension."""
@@ -39,7 +39,7 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 
-# ─── Routes ───────────────────────────────────────────────────────────────────
+# ─── Routes ───────────────────────────────────────────────────────────
 
 @app.route('/')
 def index():
@@ -121,7 +121,10 @@ def generate():
 def export_pdf():
     """Export MCQs as a downloadable PDF."""
     try:
-        data = request.get_json()
+        data = request.get_json(force=True, silent=False)
+        if data is None:
+            return jsonify({'error': 'Invalid JSON in request body'}), 400
+        
         mcqs = data.get('mcqs', [])
         title = data.get('title', 'MCQ Assessment')
 
@@ -132,6 +135,8 @@ def export_pdf():
         return send_file(pdf_path, as_attachment=True,
                          download_name='mcqs.pdf',
                          mimetype='application/pdf')
+    except json.JSONDecodeError as je:
+        return jsonify({'error': f'JSON decode error: {str(je)}'}), 400
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -140,7 +145,10 @@ def export_pdf():
 def export_word():
     """Export MCQs as a downloadable Word document."""
     try:
-        data = request.get_json()
+        data = request.get_json(force=True, silent=False)
+        if data is None:
+            return jsonify({'error': 'Invalid JSON in request body'}), 400
+        
         mcqs = data.get('mcqs', [])
         title = data.get('title', 'MCQ Assessment')
 
@@ -151,11 +159,13 @@ def export_word():
         return send_file(word_path, as_attachment=True,
                          download_name='mcqs.docx',
                          mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    except json.JSONDecodeError as je:
+        return jsonify({'error': f'JSON decode error: {str(je)}'}), 400
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
 
-# ─── Entry Point ──────────────────────────────────────────────────────────────
+# ─── Entry Point ─────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
     print("=" * 60)
